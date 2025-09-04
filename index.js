@@ -557,73 +557,9 @@ function clearTimer(){
 }
 
 async function main(){
-    await GENQ.load();
-    //console.log(GENQ.Qformats, GENQ.questionDB)
-
-    const q = new question_asker();
+    //routes: /question/quiz/results(result mode), /question/practice (practice mode), /question/quiz (quiz mode), /register (restering account), /welcome(first page), /login (loggin in)
 
 
-    q.initForPractice();
-    $('.practice').addClass('selE')
-    changeMode('practice', q)
-    q.changeModule('time')
-    //debug
-    //
-    up(0, q)
-    clearTimer()
-
-    $('.submit').click(()=>{
-        var result = $('#null').val()
-        if (GENQ.trans(result) != ''){
-            q.checkanwser(result)
-        }
-    });
-
-
-    $('.go').click(()=>{
-        up(Number($('.interval').val())-1, q)
-        $('.interval').val('')
-    });
-
-    $('.back').click(()=>{
-        go_back(q);
-    });
-
-    $('.next').click(()=>{
-        go_next(q);
-    });
-
-    $('.restart').click(()=>{
-        reset(q)
-    })
-
-    $('.g').click(()=>{
-        console.log(q.quiz_r)
-        checkAllAnswer(q);
-    })
-
-    $('.practice').click(()=>{
-        //Make sure UIs and Properties are initialized before use
-        q.initForPractice();
-        changeMode('practice', q)
-
-
-        
-    });
-
-    $('.quiz').click(()=>{
-        //make sure UIs and Properties are initialized before use
-        q.initForQuiz();
-        changeMode('quiz', q)
-        
-    });
-    $('.sheet').css('visibility', 'hidden')
-
-    $('.module').children().each(function (){
-        $(this).click(function(){
-            q.changeModule($(this).text());
-        })
-    })
 }
 
 function changeMode(mode, q){
@@ -633,4 +569,3 @@ function changeMode(mode, q){
 
 
 //---------------------------------------//
-main()
