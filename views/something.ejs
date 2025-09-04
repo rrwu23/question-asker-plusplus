@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>question</title>
-    <link rel="stylesheet" href="styles.css ">
+    <link rel="stylesheet" href="../styles.css ">
     
 
     <style>
@@ -26,9 +26,11 @@
     
 <div class="container">
     <div class="module span2">
-        <div class="time m">time</div> 
-        <div class = "arithmetic m">arithmetic</div>
-        <div class = "english m">english</div>
+        <form action="/questions" method = "post">
+        <input class="time m" value="time" type="submit"> 
+        <input class="arithmetic m" value="arithmetic" type="submit"> 
+        <input class="english m" value="english" type="submit"> 
+        </form>
     </div>
     <div class="selMode"><div class="practice sel"> Practice mode</div><div class="sel quiz">Quiz mode</div></div>
     <div class="main">
@@ -54,7 +56,7 @@
     </div>
 
     <div class = "sub span2">
-     </h1><br><p id="ok">question: </p><br>
+    </h1><br><p id="ok">question: </p><br>
     <p class="correctness">correctness: 100%</p>
     <p class="qd">questions done: 0</p>
     <p class="trys">attempt: 0</p>
@@ -69,6 +71,6 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="index.js"></script>
+    <script src="../index.js"></script>
 </body>
 </html>

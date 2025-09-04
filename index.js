@@ -506,10 +506,10 @@ function checkAllAnswer(q){
             for (var i = 0; i<q.selq; i++){
                 console.log(i)
                 console.log('the submited quiz in array form' + JSON.stringify([...q.quiz_r]));
-                if (q.wrongOrRight([...q.quiz_r].find(a => a[0] === i)[1], i)){
+                if (q.wrongOrRight([...q.quiz_r].find(a => a[0] === i)[1], i)) {
 
                     q.quizResult.push([i+1, [...q.quiz_r].find(a => a[0] === i)[1], '✔']);
-                } else{
+                } else {
                     console.log('hi: ' + [...q.quiz_r].find(a => a[0] === i))
                     q.quizResult.push([i+1, [...q.quiz_r].find(a => a[0] === i)[1], `correct anwser: ${q.getAnswerWithAdminKey('g9Rqahp5Knr6aQmdgEb1shl9vBltCjNGrh4VBI+e8JFxUm6szKkIe3WPeEL7hAyw', i)}`])
                 }
@@ -569,3 +569,20 @@ function changeMode(mode, q){
 
 
 //---------------------------------------//
+const app = express();
+const port = 3000;
+
+app.use(express.urlencoded({extended: true}));
+
+app.get('/questions', (req, res) => {
+    res.render('something.ejs', {});
+})
+
+app.post('/questions', (req, res) => {
+    console.log(req.body);
+    res.render('something.ejs', {});
+})
+
+app.listen(port,  () => {
+    console.log(`site listening on port: ${port}`);
+})
