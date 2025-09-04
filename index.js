@@ -1,3 +1,6 @@
+import express from 'express';
+
+
 let timer;
 class GENQ {
 
@@ -21,7 +24,7 @@ class GENQ {
                         throw new Error('ahhhhhh'+ res.status)
                     }
                     GENQ[storageArea[i]] = await res.json();
-                    console.log('success')
+                    console.log('success');
                 } catch{
                     console.log('failed to load ' + i);
 
