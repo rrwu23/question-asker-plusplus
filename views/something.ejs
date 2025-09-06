@@ -27,6 +27,7 @@
 <div class="container">
     <div class="module span2">
         <form action="/questions" method = "post">
+        <input type="hidden" value="module" name="type">
         <input class="time m" value="time" name="module"  type="submit"> 
         <input class="arithmetic m" value="arithmetic" name="module" type="submit"> 
         <input class="english m" value="english" name="module" type="submit"> 
@@ -39,24 +40,34 @@
 
         <div class="modes"><div class="practice mode"></div></div>
 
-        <em class="bold nav ">GO TO QUESTION</em><div class="nav"><input type="text" class="interval" name="inter"><input type="submit" value="GO!" class="go"></div>
+        <em class="bold nav ">
+            GO TO QUESTION
+        </em>
+        <div class="nav">
+            <form action = '/questions', method="post">
+                <input type="text" class="interval" name="inter">
+                <input type="submit" value="GO!" name="type" class="go">
+            </form>
+        </div>
         <h2 class="questiona"></h2>
         <div class="wc"></div>
         <input id="null" class="anwserer" placeholder="xx:xx AM/PM/x hours x minutes" autocomplete="off">
         <!-- <div class="overlay"><div class = 'result'><p>777777777777777799999999999999999</p></div></div> -->
+    <form action="/questions" method="POST">
         <div class="gridy">
-            <button class="back" >back</button>
-            <button class= 'submit'>SUBMIT</button>
-            <button class="next">next</button>
-            <button class="restart" style="background-color: red; color: aliceblue;">reset</button>
-            
+            <input type="hidden" value="questions" name="type">
+            <button type="submit" name="action" value="back">back</button>
+            <button type="submit" name="action" value="submit">SUBMIT</button>
+            <button type="submit" name="action" value="next">next</button>
+            <button type="submit" name="action" value="restart" style="background-color: red; color: aliceblue;">reset</button>
         </div>
+    </form>
+
         <button class="g">FINISH</button>
 
     </div>
-
     <div class = "sub span2">
-    </h1><br><p id="ok">question: </p><br>
+    </h1><br><p id="ok">question: 1</p><br>
     <p class="correctness">correctness: 100%</p>
     <p class="qd">questions done: 0</p>
     <p class="trys">attempt: 0</p>
