@@ -1,4 +1,7 @@
 let timer;
+
+
+
 class GENQ {
 
     static trans(s){
@@ -6,7 +9,7 @@ class GENQ {
         return s.split(" ").join("").toLowerCase();
     }
 
-    static opers = ['*', '/', '+', '-'];
+    static opers = ['*', '/', '++++++', '-'];
     static questionDB = null; 
     static Qformats = null;
 
@@ -142,7 +145,7 @@ class question_asker {
         this.r=[];
         this.format;
         this.quiz_r = new Map();
-        this.i = 0;
+        this.CurrentId = 0;
         this.#q = Object.entries(GENQ.questionDB.time);
         this.#selq = this.#q;
         this.correctness = '"cannot calculate" ';
@@ -180,28 +183,17 @@ class question_asker {
         this.removeExtra()
     }
 
-    wrongOrRight(anwser, idx){
-        if (GENQ.trans(anwser) != '' ){ //make sure that anwser is not empty
-            console.log('good');
-            console.log(this.#selq);
-            console.log(`the index: ${idx}`, `${this.#selq[idx][1]}`)
-            if (GENQ.trans(anwser) == GENQ.trans(this.#selq[idx][1])){
-                console.log('true   TRUE')
-                return true;
-            } else{
-                console.log(anwser)
-                return false;
-            }
-        } else{
-            console.log('THe literal anwser IS' + anwser)
-            return null;
-        }
+    async checkQ(anwser, idx){
+        return await fetch('/checkAnwser', {
+            id: idx,
+            anwser: anwser
+        })
         
     }// anwser correct
 
     checkanwser(a){
         if (this.mode == 'practice'){
-        if (this.wrongOrRight(a, this.i)){
+        if (this.checkanwser(a, this.i)){
             
                 this.r.push([this.i, 1, $('#null').val()])
                 this.saveData()
@@ -219,7 +211,6 @@ class question_asker {
 
          //moves upward by one
         }
-
         else if (this.mode == 'quiz'){
             this.quiz_r.set(this.i, a)
         }
@@ -369,6 +360,8 @@ class question_asker {
 
 
     }
+
+
 }
 
 
@@ -446,3 +439,35 @@ function updateTime(seconds, q){
     $('.timedisplay').html(`remaining time: ${mins}:${secs}`) 
 
 }
+
+/*
+
+ * get the questions without anwser column
+ * call the backend to check the anwser and add to table (practice)
+ * call the backend to check all anwsers and send back how each
+
+*/
+
+/**
+ * --id----|----question----|!--#anwser----!|
+ *   1     |     hi         |     2         |
+ */
+
+/**
+ * 
+ * <submit> <--
+ * |
+ * |
+ * anwser, id - > backend stdlized anwser -> check: select * from question as q where q.id = {id} and q.anwser = {anwser} -> checked table
+ * 
+ * if checktable is not blank then true
+ * else false
+ */
+
+async function main() {
+    console.log('bro hell is running')
+    GENQ.questionDB = await (await fetch('/questions/')).json();
+    console.log(GENQ.questionDB);
+}
+
+main()

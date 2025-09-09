@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>question</title>
-    <link rel="stylesheet" href="../styles.css ">
+    <link rel="stylesheet" href="styles.css ">
     
 
     <style>
         .main{
-            background-color: rgb(0, 0, 0);
+            background-color: rgb(255, 255, 255);
             font-family: coiny'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: white;
+            color: rgb(0, 0, 0);
              
         }
 
@@ -44,24 +44,21 @@
             GO TO QUESTION
         </em>
         <div class="nav">
-            <form action = '/questions', method="post">
                 <input type="text" class="interval" name="inter">
                 <input type="submit" value="GO!" name="type" class="go">
-            </form>
         </div>
         <h2 class="questiona"></h2>
         <div class="wc"></div>
-        <input id="null" class="anwserer" placeholder="xx:xx AM/PM/x hours x minutes" autocomplete="off">
-        <!-- <div class="overlay"><div class = 'result'><p>777777777777777799999999999999999</p></div></div> -->
-    <form action="/questions" method="POST">
+            <input id="null" class="anwserer" placeholder="xx:xx AM/PM/x hours x minutes" autocomplete="off">
+            <input type="hidden" name="id" value="">
         <div class="gridy">
             <input type="hidden" value="questions" name="type">
             <button type="submit" name="action" value="back">back</button>
-            <button type="submit" name="action" value="submit">SUBMIT</button>
+                <button type="submit" name="action" value="submit">SUBMIT</button>
             <button type="submit" name="action" value="next">next</button>
             <button type="submit" name="action" value="restart" style="background-color: red; color: aliceblue;">reset</button>
         </div>
-    </form>
+    
 
         <button class="g">FINISH</button>
 
@@ -82,6 +79,6 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="../index.js"></script>
+    <script src="frontend.js"></script>
 </body>
 </html>

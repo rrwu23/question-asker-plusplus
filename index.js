@@ -1,27 +1,36 @@
 import express from 'express';
 import pg from 'pg';
+import path from "path";
+import { fileURLToPath } from "url";
 
 async function main(){
     //routes: /question/quiz/results(result mode), /question/practice (practice mode), /question/quiz (quiz mode), /register (restering account), /welcome(first page), /login (loggin in)
 
 
 }
-
-async function getQ(){
-    var gotQuestionJson = (
-        await pool.query('select getquestiontype($1, $2)', [question.currentIndex, question.module])
-    ).rows
-    let q = JSON.parse(
-        (
-           gotQuestionJson[0].getquestiontype.replace(/\(/g, '[').replace(/\)/g, ']')
-        )
-    );
-    return q
+class StringArrayTools{
+    static generalizeString(arg){
+        return arg.split(' ').join('').toLowerCase();
+    }
 }
+
+async function getQuestion(id){
+    return (await pool.query('select q.id, q.question from question as q where q.id = $1', [id])).rows;
+}
+
+/**
+ * index managing and user interactions:
+ * * frontend
+ * 
+ * anwserChecking and sending first data:
+ * * backend
+ */
 
 //---------------------------------------//
 const app = express();
 const port = 3000;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const pool = new pg.Pool({
   user: 'postgres',
@@ -31,55 +40,36 @@ const pool = new pg.Pool({
   port: 5432,
 });
 
-
-
-let question = {
-    mode: 'practice',
-    module: 'time',
-    currentIndex: 1,
-    matchAnwser: ''
-}
-
-question.matchAnwser = await getQ();
-question.matchAnwser = question.matchAnwser[2]
+const questions = (await pool.query('select question.id, question.question from question')).rows
 
 app.use(express.urlencoded({extended: true}));
+app.use(express.json());
 
-app.get('/questions', (req, res) => {
-    res.render('something.ejs', {});
+app.get('/questions/', (req, res) => {
+    res.json(questions);
 })
 
-app.post('/questions', async (req, res) => {
-    console.log(getQ())
-    let q = 
-    console.log(JSON.parse(q));
-    switch (req.body.type){
-        case 'questions':
-            console.log('doing some question work');
+app.get('/', (req, res) => {
+    res.sendFile(__dirname + '/public/something.html')
+})
 
-        break
-
-        case 'module':
-            console.log(req.module);
-            question.module = req.module;
-            
-            
-        break
-
-        case 'GO!':
-
-            console.log('doing some nav work navigating to ' + req.body.inter);
-            question.currentIndex = req.body.inter;
-            
-        break
+app.post('/checkanwser', async (req, res) => {
+    const response = req.body.anwser || 'null!';
+    const anwser = (await pool.query('select q.anwser from question as q where q.id = $1', [req.body.id || 0])).rows[0].anwser;
+    console.log(anwser);
+    let correct = false
+    if(StringArrayTools.generalizeString(anwser) == StringArrayTools.generalizeString(response)){
+        correct = true
     }
-    
-    res.render('something.ejs', {});
+    console.log(correct);
+
+    res.json({ iscorrect: correct});
 })
 
-
+app.get('/admin', (req, res) => {
+    res.render('something.ejs');
+})
 
 app.listen(port,  () => {
     console.log(`web hello world port: ${port}`);
-})
-
+});
