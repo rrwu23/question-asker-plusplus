@@ -137,8 +137,15 @@ class question_asker {
     #q; //all questions
     #selq
     #admin
+    static async getQuestion(type){
+        return Object.values((await (await fetch(`/questions/${type}`)).json()));
+    }
 
     constructor (){
+        /**
+         * why the hell am I defining so much properties and attributes (bad code)
+         * please tell me that constructors can be async (common js struggles)
+         */
         this.module = "time"
         this.mode = 'practice';
         this.quizTime = null; //in seconds
@@ -146,18 +153,25 @@ class question_asker {
         this.format;
         this.quiz_r = new Map();
         this.CurrentId = 0;
-        this.#q = Object.entries(GENQ.questionDB.time);
+        this.#q = GENQ.questionDB;
         this.#selq = this.#q;
         this.correctness = '"cannot calculate" ';
         this.attempt = new Map();
         this.quizResult = [];
-        this.data = {'time': []};
+        this.data = {};
         this.#admin = 'g9Rqahp5Knr6aQmdgEb1shl9vBltCjNGrh4VBI+e8JFxUm6szKkIe3WPeEL7hAyw';
+    }
+
+    changeModule(m){
+        this.initForPractice();
+        this.selq = question_asker.getQuestion(m);
+        up(0, this);
+
     }
     //the class constructor
 
     saveData(){
-        this.data[this.n] = this.r
+        this.data.push(this.r)
     }
 
     cal(){
@@ -230,14 +244,15 @@ class question_asker {
     update_static_ui(){
         
         //inits question 
-
+        
         $('.questiona').html('');
         $('#ok').html(`question : ${this.i + 1}/${this.#selq.length}`);
         console.log(this.i)
         //updates the radar bar UI
         console.log('current question: ' + this.#selq[this.i],"i: " + this.i);
-        $('.questiona').html(this.#selq[this.i][0])
+        $('.questiona').html(this.#selq[this.i].question)
         //debugs:
+        console.log(this.#selq);
         // console.log(this.q.length)
         // console.log(GENQ.find(this.r, this.i, 0));
         
@@ -281,6 +296,8 @@ class question_asker {
         }
 
     }
+
+    
     
     get selq(){
         return this.#selq.length
@@ -465,9 +482,21 @@ function updateTime(seconds, q){
  */
 
 async function main() {
-    console.log('bro hell is running')
-    GENQ.questionDB = await (await fetch('/questions/')).json();
-    console.log(GENQ.questionDB);
+    
+    GENQ.questionDB = await question_asker.getQuestion('arithmetic'); //common await chains
+    let q = new question_asker();
+    up(0, q)
+
+    $('.go').click(function (){
+
+    })
+
+    $('.module > *').each((idx, i) => {
+        $(i).click(function (){
+            q.changeModule(this.value);
+        })
+    })
 }
 
 main()
+

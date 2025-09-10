@@ -5,12 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>question</title>
     <link rel="stylesheet" href="styles.css ">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oxygen+Mono&display=swap" rel="stylesheet">
     
 
     <style>
         .main{
             background-color: rgb(255, 255, 255);
-            font-family: coiny'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Oxygen mono', Tahoma, Geneva, Verdana, sans-serif;
             color: rgb(0, 0, 0);
              
         }
@@ -26,12 +29,10 @@
     
 <div class="container">
     <div class="module span2">
-        <form action="/questions" method = "post">
         <input type="hidden" value="module" name="type">
         <input class="time m" value="time" name="module"  type="submit"> 
         <input class="arithmetic m" value="arithmetic" name="module" type="submit"> 
         <input class="english m" value="english" name="module" type="submit"> 
-        </form>
     </div>
     <div class="selMode"><div class="practice sel"> Practice mode</div><div class="sel quiz">Quiz mode</div></div>
     <div class="main">
@@ -44,7 +45,7 @@
             GO TO QUESTION
         </em>
         <div class="nav">
-                <input type="text" class="interval" name="inter">
+                <input type="text" class="interval" name="inter" class="inter">
                 <input type="submit" value="GO!" name="type" class="go">
         </div>
         <h2 class="questiona"></h2>
@@ -79,6 +80,6 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="frontend.js"></script>
+    <script src="/frontend.js"></script>
 </body>
 </html>

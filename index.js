@@ -15,7 +15,7 @@ class StringArrayTools{
 }
 
 async function getQuestion(id){
-    return (await pool.query('select q.id, q.question from question as q where q.id = $1', [id])).rows;
+    return (await pool.query('select q.id, q.question from question as q where q.id = $1 order by id asc', [id])).rows;
 }
 
 /**
@@ -40,17 +40,21 @@ const pool = new pg.Pool({
   port: 5432,
 });
 
-const questions = (await pool.query('select question.id, question.question from question')).rows
+
 
 app.use(express.urlencoded({extended: true}));
 app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
 
-app.get('/questions/', (req, res) => {
+app.get('/questions/:type', async (req, res) => {
+    const qType = req.params.type;
+    console.log(qType)
+    const questions = (await pool.query('select q.id, q.question from question as q where q.type = $1 order by id asc', [qType])).rows
     res.json(questions);
 })
 
 app.get('/', (req, res) => {
-    res.sendFile(__dirname + '/public/something.html')
+    res.sendFile(path.join(__dirname, 'public', 'something.html'));
 })
 
 app.post('/checkanwser', async (req, res) => {
@@ -73,3 +77,5 @@ app.get('/admin', (req, res) => {
 app.listen(port,  () => {
     console.log(`web hello world port: ${port}`);
 });
+
+
