@@ -1,6 +1,6 @@
 let timer;
-
-
+"use strict"
+//$ is defined
 
 class GENQ {
 
@@ -13,7 +13,7 @@ class GENQ {
     static questionDB = null; 
     static Qformats = null;
 
-    static async load(){
+    static async load(){ 
         if (!GENQ.questionDB){
             const files = ['questionBetter.json', 'Msettings.json'];
             const storageArea = ['questionDB', 'Qformats'];
@@ -145,33 +145,46 @@ class question_asker {
         /**
          * why the hell am I defining so much properties and attributes (bad code)
          * please tell me that constructors can be async (common js struggles)
+         * Oh hi
+         * 
+         * lol
+         * 
+         * 
+         * 
+         * 
+         * 
+         * do not read down
+         * 
+         * int main(void *args){
+         *      //lol
+         *      return 0
+         * }
          */
-        this.module = "time"
+        this.module = "arithmetic"
         this.mode = 'practice';
         this.quizTime = null; //in seconds
         this.r=[];
         this.format;
         this.quiz_r = new Map();
-        this.CurrentId = 0;
+        this.i = 0;
         this.#q = GENQ.questionDB;
         this.#selq = this.#q;
         this.correctness = '"cannot calculate" ';
         this.attempt = new Map();
         this.quizResult = [];
-        this.data = {};
         this.#admin = 'g9Rqahp5Knr6aQmdgEb1shl9vBltCjNGrh4VBI+e8JFxUm6szKkIe3WPeEL7hAyw';
     }
 
-    changeModule(m){
+    async changeModule(m){
         this.initForPractice();
-        this.selq = question_asker.getQuestion(m);
+        this.#selq = await question_asker.getQuestion(m);
         up(0, this);
 
     }
     //the class constructor
 
     saveData(){
-        this.data.push(this.r)
+        //do nothing
     }
 
     cal(){
@@ -197,22 +210,30 @@ class question_asker {
         this.removeExtra()
     }
 
-    async checkQ(anwser, idx){
-        return await fetch('/checkAnwser', {
-            id: idx,
-            anwser: anwser
-        })
+    async checkQ(anwser, idx, t){
+        console.log(idx);
+        return await (await fetch('/checkAnwser', {
+            method: "POST",
+            headers: {'Content-Type': "application/json"},
+            body: JSON.stringify({
+                type: t,
+                id: idx,
+                anwser: anwser
+            })
+            
+        })).json()
         
     }// anwser correct
 
-    checkanwser(a){
+    async checkanwser(a){
         if (this.mode == 'practice'){
-        if (this.checkanwser(a, this.i)){
+        if ((await this.checkQ(a, this.i, this.module)).iscorrect){
             
                 this.r.push([this.i, 1, $('#null').val()])
                 this.saveData()
                 var audio = new Audio('./assets/good.mp3');
                 audio.play();
+                
             } else{
                 this.r.push([this.i, 0, $('#null').val()]) 
                 this.saveData();
@@ -264,6 +285,7 @@ class question_asker {
         //console.log('loading attempt: '+this.attempt.get(this.i));
 
         $('.trys').html('attempt: ' + (this.attempt.get(this.i)||0));
+        $('.interval').val('');
 
         if (this.mode == 'quiz' || this.mode == 'after-quiz'){
             
@@ -382,11 +404,15 @@ class question_asker {
 }
 
 
+function clearTimer(){
+    clearInterval(timer);
+}
 //--------------------------------------//
 function up(n, q){
-    
+    n = Number.parseInt(n)
     // if n is a float: 8.9, 1.4 or NaN up will return nothing and stop
     if (Number.isNaN(n) || !Number.isInteger(n)){
+        console.log('o  man')
         return;
     }
 
@@ -488,13 +514,34 @@ async function main() {
     up(0, q)
 
     $('.go').click(function (){
-
+        console.log($('.interval').val())
+        up($('.interval').val() - 1, q)
     })
 
     $('.module > *').each((idx, i) => {
         $(i).click(function (){
+            console.log(this.value);
             q.changeModule(this.value);
         })
+    })
+
+    $('.back').click(() => {
+        q.i--;
+
+        up(q.i, q)
+    })
+
+    $('.next').click(() => {
+        q.i++;
+
+        up(q.i, q)
+    })
+
+    $('.submit').click(async () => {
+        console.log("clicked!");
+        let anwser = $('.anwserer').val();
+        let result = await q.checkanwser(anwser);
+        console.log(result)
     })
 }
 

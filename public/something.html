@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>question</title>
+    <title>RRivia</title>
+    <link rel="icon" type="image/png" size="16x16" href="/assets/pixil-layer-Background.png">
     <link rel="stylesheet" href="styles.css ">
     <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,15 +14,16 @@
     <style>
         .main{
             background-color: rgb(255, 255, 255);
-            font-family: 'Oxygen mono', Tahoma, Geneva, Verdana, sans-serif;
+            font-weight: 100;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
             color: rgb(0, 0, 0);
              
         }
 
 
         button{
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            font-weight: 700;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            font-weight: 100;
         }
     </style>
 </head>
@@ -45,8 +47,8 @@
             GO TO QUESTION
         </em>
         <div class="nav">
-                <input type="text" class="interval" name="inter" class="inter">
-                <input type="submit" value="GO!" name="type" class="go">
+                <input type="text" class="interval" class="inter">
+                <input type="submit" value="GO!" class="go">
         </div>
         <h2 class="questiona"></h2>
         <div class="wc"></div>
@@ -54,10 +56,9 @@
             <input type="hidden" name="id" value="">
         <div class="gridy">
             <input type="hidden" value="questions" name="type">
-            <button type="submit" name="action" value="back">back</button>
-                <button type="submit" name="action" value="submit">SUBMIT</button>
-            <button type="submit" name="action" value="next">next</button>
-            <button type="submit" name="action" value="restart" style="background-color: red; color: aliceblue;">reset</button>
+            <button class="back" type="submit" name="action" value="back">back</button>
+                <button type="submit" name="action" value="submit" class="submit">SUBMIT</button>
+            <button class= "next" type="submit" name="action" value="next">next</button>
         </div>
     
 

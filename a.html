@@ -1,16 +1,54 @@
-<!DOCTYPE html>
+<!DOCTYpE html>
 <html lang="en">
 <head>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Xanh+Mono:ital@0;1&display=swap" rel="stylesheet">
   <meta charset="UTF-8">
-  <title>KaTeX Math Example</title>
+  <title>KaTeX Math Examspanle</title>
   <!-- KaTeX CSS -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   <!-- KaTeX JS -->
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"
-          onload="renderMathInElement(document.body);"></script>
-</head>
-<p class="class"></p>
+   <style>
+    .code{
+      white-space: pre;
+      font-family: 'Xanh Mono';
+      background-color: black;
+    }
+    .function{
+      color:firebrick
+    }
 
+    .string{
+      color: darkgreen;
+    }
+
+    .brackets{
+      color: aliceblue;
+    }
+
+    .keyword{
+      color: blueviolet;
+    }
+
+    .name{
+      color: darkorange;
+    }
+
+   </style>
+</head>
+<div class="code">
+<span class="function">#include</span> <span class="string">&ltstdio.h&gt</span>
+<span class="keyword">int</span> <span class="name">main</span><span class="brackets"> (<span class="keyword">void</span>)</span>
+<span class="brackets">{</span>
+<span>  </span><span class="function">printf</span><span class="brackets">("</span><span class="string">hello world \n</span><span class="brackets">");</span>
+  <span class="keyword">return</span> <span class="brackets">0;</span>
+<span class="brackets">}</span>
+</div>
+<br>
+<div class="code"> <span class="brackets">$ <span class="keyword">gcc</span> <span class="name">index.c</span>
+ <span>$ ./index</span>
+</div>
+<br>
+<div class="code"><span class="string">hello world</span></div>
 </body>
 </html>

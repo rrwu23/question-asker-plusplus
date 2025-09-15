@@ -2,21 +2,23 @@ import express from 'express';
 import pg from 'pg';
 import path from "path";
 import { fileURLToPath } from "url";
+import { createBrotliCompress } from 'zlib';
+import v from "validator";
+import nodemailer from "nodemailer"
+import crypto from "crypto";
+import generate from './index.js';
 
-async function main(){
-    //routes: /question/quiz/results(result mode), /question/practice (practice mode), /question/quiz (quiz mode), /register (restering account), /welcome(first page), /login (loggin in)
-
-
-}
 class StringArrayTools{
     static generalizeString(arg){
         return arg.split(' ').join('').toLowerCase();
     }
+
+    static gen6numbers(){
+      return Math.floor(100_000 + Math.random()*900_000).toString().padStart(6, '0')
+    }
 }
 
-async function getQuestion(id){
-    return (await pool.query('select q.id, q.question from question as q where q.id = $1 order by id asc', [id])).rows;
-}
+// 
 
 /**
  * index managing and user interactions:
@@ -31,6 +33,15 @@ const app = express();
 const port = 3000;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const transporterGMAIL = nodemailer.createTransport({
+  host: "smtp.gmail.com",
+  port: 465,
+  secure: true,
+  auth: {
+    user: 'question.rrivia.app@gmail.com', // Replace with your email
+    pass: 'pqmesbegqguonvgz', // Replace with your email password or app password
+  },
+});
 
 const pool = new pg.Pool({
   user: 'postgres',
@@ -39,8 +50,6 @@ const pool = new pg.Pool({
   password: 'bp2hka2q',
   port: 5432,
 });
-
-
 
 app.use(express.urlencoded({extended: true}));
 app.use(express.json());
@@ -53,13 +62,43 @@ app.get('/questions/:type', async (req, res) => {
     res.json(questions);
 })
 
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'something.html'));
+app.post('/', (req, res) => {
+    const email = req.body.email;
+    console.log(email)
+    const mailOptions = {
+    from: 'question.rrivia.app@gmail.com', // Replace with your email
+    to: email,
+    subject: 'Test Email',
+    text: code,
+  };
+
+  if (!v.isEmail(email)){
+    res.render('singup.ejs', {e: "invalid email"});
+    return;
+  }
+
+  transporterGMAIL.sendMail(mailOptions, (error, info) => {
+    if (error) {
+      console.error('Error sending email:', error);
+      res.status(500).send('Failed to send email');
+    } else {
+      console.log('Email sent:', info.response);
+      res.send('Email sent successfully');
+    }
+    });
 })
 
-app.post('/checkanwser', async (req, res) => {
+app.get('/', (req, res) => {
+    res.render('singup.ejs'); 
+    
+})
+
+app.post('/checkAnwser', async (req, res) => {
+    console.log(req.body)
+    const qType = req.body.type || "arithmetic"
     const response = req.body.anwser || 'null!';
-    const anwser = (await pool.query('select q.anwser from question as q where q.id = $1', [req.body.id || 0])).rows[0].anwser;
+    console.log(response)
+    const anwser = (await pool.query('select * from getquestiontype($1, $2)', [(req.body.id || 0) + 1, qType])).rows[0].anwser;
     console.log(anwser);
     let correct = false
     if (StringArrayTools.generalizeString(anwser) == StringArrayTools.generalizeString(response)){
@@ -67,12 +106,21 @@ app.post('/checkanwser', async (req, res) => {
     }
     console.log(correct);
 
-    res.json({ iscorrect: correct});
+    res.json({ iscorrect: correct}); 
+})
+
+app.get('/checkArray', async (req, res) => {
+    const array = req.body.array;
 })
 
 app.get('/admin', (req, res) => {
     res.render('something.ejs');
 })
+
+app.get('/get', (req, res) => {
+
+  });
+
 
 app.listen(port,  () => {
     console.log(`web hello world port: ${port}`);

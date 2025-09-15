@@ -9,11 +9,13 @@
 
     display: flex;
     flex-direction: column;
-    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
     justify-content: center;
     align-items: center;
     grid-row: span 2;
     order: 1;
+    font-weight: 100;
 }
 
 .anwserer{
@@ -37,30 +39,31 @@
 .questiona{
     font-size: 20px;
     margin: 10px;
+    font-weight: 100;
 }
 
 
 button{
+    font-weight: 100;
     margin: 70px 40px;
     scale: 2;
     transition: all ease 0.1s;
-    border: 2px solid;
-    border-radius: 10px; 
+    border: 1px solid;
+    border-radius: 1000px; 
 }
 
 button:hover{
-    scale: 1.5;
     background-color: rgb(192, 192, 192);
     
 }
 
 button:active{
-    scale: 1.2;
     background-color: rgb(54, 54, 54);
 }
 
 .sel{
     background-color: #ffffff;
+    border-radius: 3px;
 }
 
 .container{
@@ -71,21 +74,22 @@ button:active{
 }
 
 .module{
-    border: greenyellow solid;
+    border: rgb(0, 255, 0) solid 5px;
+    border-radius: 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    background-color: rgb(255, 255, 255);
+    background-color: rgb(0, 255, 0);
 
 }
 
 .m{
     text-align: center;
-    font-weight: 600;
+    font-weight: 100;
     background-color: #ffffff;
     margin: 10px 0px;
     border-radius: 5px;
-    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
 
 }
 
@@ -95,11 +99,13 @@ button:active{
 }
 
 .sub{
-    border: 2px solid rgb(144, 255, 80);
+    border: 5px solid rgb(0, 255, 0);
+    border-radius: 10px;
     color: #000000;
     text-align: center;
-    font-family: Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-    background-color: rgb(255, 255, 255);
+    font-weight: 100;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    background-color: rgb(0, 255, 0);
     
 }
 
@@ -191,16 +197,17 @@ footer{
 
 .selMode{
 
-    background-color: rgb(0, 0, 0);
+    background-color: rgb(0, 255, 0);
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
 
     top: 9px;
     border-radius: 5px;
-    border: 2px solid;
-    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-    font-weight: 600;
+    border: 5px solid rgb(0, 255, 0);
+    
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    font-weight: 100;
 }
 
 .selMode:hover{
