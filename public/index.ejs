@@ -28,7 +28,7 @@
     </style>
 </head>
 <body>
-    
+    <div class="datas" data-JWT="<%- locals.JWT %>"></div>
 <div class="container">
     <div class="module span2">
         <input type="hidden" value="module" name="type">
@@ -43,7 +43,7 @@
 
         <div class="modes"><div class="practice mode"></div></div>
 
-        <em class="bold nav ">
+        <em class="nav ">
             GO TO QUESTION
         </em>
         <div class="nav">
@@ -82,5 +82,6 @@
 <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="/frontend.js"></script>
+    <script src="/cursor.js"></script>
 </body>
 </html>
