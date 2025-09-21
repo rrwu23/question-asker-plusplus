@@ -5,3 +5,7 @@ node_modules/
 package-lock.json
 
 #Ignore .env secrets
+.env*
+.flaskenv*
+!.env.project
+!.env.vault

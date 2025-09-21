@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RRivia</title>
     <link rel="icon" type="image/png" size="16x16" href="/assets/pixil-layer-Background.png">
-    <link rel="stylesheet" href="styles.css ">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oxygen+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sansation:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap" rel="stylesheet">
     
 
     <style>
         .main{
-            background-color: rgb(255, 255, 255);
+            background-color: rgb(170, 255, 170);
             font-weight: 100;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
             color: rgb(0, 0, 0);
@@ -28,7 +28,6 @@
     </style>
 </head>
 <body>
-    <div class="datas" data-JWT="<%- locals.JWT %>"></div>
 <div class="container">
     <div class="module span2">
         <input type="hidden" value="module" name="type">
@@ -56,13 +55,13 @@
             <input type="hidden" name="id" value="">
         <div class="gridy">
             <input type="hidden" value="questions" name="type">
-            <button class="back" type="submit" name="action" value="back">back</button>
-                <button type="submit" name="action" value="submit" class="submit">SUBMIT</button>
-            <button class= "next" type="submit" name="action" value="next">next</button>
+            <button class="back" type="submit" name="action" value=" back">⇦</button>
+                <button type="submit" name="action" value="submit" class="submit">submit</button>
+            <button class= "next" type="submit" name="action" value="next">⇨</button>
         </div>
     
 
-        <button class="g">FINISH</button>
+        <button class="g">finish</button>
 
     </div>
     <div class = "sub span2">
@@ -76,7 +75,12 @@
     </div>
 
     <!--hi-->
-    
+    <div class="user"> 
+        <p>you are logged in as:</p>
+        <p class="username">venus wu</p> 
+        <p>quizes: </p>
+        <div class="test"><img src="assets/quiz.png" height="30px"> <span>quiz 1</span></div>
+    </div>  
 
 </div>
 <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>

@@ -4,9 +4,9 @@ import express from 'express';
 import pg from 'pg';
 import path from "path";
 import { fileURLToPath } from "url";
-import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken';
 import env from 'dotenv';
+import cookieParser from 'cookie-parser';
 //end: import
 
 
@@ -38,6 +38,8 @@ const __dirname = path.dirname(__filename);
 env.config();
 console.log(process.env.DBUSER)
 
+
+
 const pool = new pg.Pool({
   user: process.env.DBUSER,
   host: 'localhost',
@@ -46,8 +48,35 @@ const pool = new pg.Pool({
   port: 5432,
 });
 
+
+const cookieOptions = {
+    httpOnly: true, //sent only with http
+    sameSite: "Lax", //same domain same cookie
+    secure: false, //allow http
+    maxAge: 1000 * 60 * 60 * 12 //12h
+}
+
+function getuser(req){
+    const token = req.cookies.token; //gets the token forom cookie
+    console.log(req.cookies);
+    if (!token) {console.log("no token"); return null;} //if token does not exist return null
+    try{
+        console.log('yay')
+        return jwt.verify(token, process.env.JWTSECRET); //auth success
+    } catch(err){
+        console.log('wrong token')
+        return null; //wrong hash
+    }
+}
+
+function sign(user){
+    return jwt.sign(user, process.env.JWTSECRET, {expiresIn: '12h'});
+}
+
+
 app.use(express.urlencoded({extended: true}));
 app.use(express.json());
+app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/questions/:type', async (req, res) => {
@@ -71,9 +100,9 @@ app.post('/login', async (req, res) => {
             password: pass,
         }
 
-        var aTOKEN = generateAToken(userJson);
-        var refreshTOKEN = jwt.sign(userJson, process.env.REFRESHTOKEN);
-        res.json({token: aTOKEN, rToken: refreshTOKEN});
+        var aTOKEN = sign(userJson);
+        res.cookie('token', aTOKEN, cookieOptions);
+        res.redirect('/');
         return;
     } else{
         console.log('login failed');
@@ -82,16 +111,9 @@ app.post('/login', async (req, res) => {
     } 
 });
 
-app.post('/', async (req, res) => { 
-   
-})
-
 app.get('/login', (req, res) => {
     res.render('login.ejs');
-    
 });
-
-
 
 app.post('/checkAnwser', async (req, res) => {
     console.log(req.body);
@@ -117,32 +139,15 @@ app.get('/admin', (req, res) => {
     res.render('something.ejs');
 });
 
-app.post('/dumb', (req, res) => {
-    const authH = req.headers['authorization'];
-    const token = authH && authH.split(' ')[1];
-    if(!token) return 401;
-
-    jwt.verify(token, process.env.JWTSECRET, (err, user) => {
-        if (err){
-            return 403;
-        }
-        req.user = user;
-    });
-    res.json({user: (req.user)});
+app.get('/', (req, res) => {
+    const user = getuser(req);
+    if (!user) return res.redirect('/login')
 });
 
 
 app.listen(port,  () => {
     console.log(`web hello world port: ${port}`);
 });
-
-
-
-function generateAToken(user) {
-    return jwt.sign(user, process.env.JWTSECRET, {expiresIn: '5s'});
-}
-
-
 
 
 
