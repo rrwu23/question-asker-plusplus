@@ -338,15 +338,18 @@ class question_asker {
         if (anwser.anwser != null){ //make sure that anwser is not empty
 
             if (anwser.isCorrect){ // anwser correct
+                $('.submit').html('submit');
                 $('#null').attr("readonly", true)
                 $('.wc').addClass('green')
             } else{ //anwser incorrect
-                $('.submit').html('retry')
+                $('.submit').html('retry');
                 $('.wc').addClass('red');
+                $('#null').attr("readonly", false)
             }
 
         } else{
-
+            $('.submit').html('submit');
+            $('#null').attr("readonly", false)
             $('.wc').addClass('neutral')
         }
 
@@ -514,6 +517,7 @@ function updateTime(seconds, q){
 async function main() {
     let q = new question_asker();
     await q.changeModule('arithmetic');
+    console.log('ooooooo: ' + JSON.stringify(q.loadedResults))
     up(0, q);
 
     $('.go').click(function (){

@@ -72,7 +72,7 @@ function sign(user){
     return jwt.sign(user, process.env.JWTSECRET, {expiresIn: '12h'});
 }
 
-async function getAllpanswers(type){
+async function getAllpanswers(type, username){
     return (await pool.query("select * from panwsers where questiontype = $1", [type])).rows;
 }
 
@@ -159,10 +159,10 @@ app.post('/checkAnwser', async (req, res) => {
     if ((await pool.query('select * from panwsers where username = $1', [user.uname])).rows.length != 0){
         console.log('oidfjgiouseruogiduhiuerpoiudowo')
         console.log('update set triggered with:' + (await pool.query('select * from panwsers where username = $1', [user.uname])).rows.length != 0)
-        await pool.query('update panwsers set anwser=$4 where username = $1 and questionid = $2 and questiontype = $3', [user.uname, req.body.id - 1, qType, response]);
+        await pool.query('update panwsers set anwser=$4 where username = $1 and questionid = $2 and questiontype = $3', [user.uname, req.body.id, qType, response]);
     } else{
         console.log('inser into triggered');
-        await pool.query('insert into panwsers values ($1, $2, $3, $4, $5)', [user.uname, req.body.id - 1, qType, response, correct]);
+        await pool.query('insert into panwsers values ($1, $2, $3, $4, $5)', [user.uname, req.body.id, qType, response, correct]);
     }
     const queriedResult = await getAllpanswers(qType);
     console.log(queriedResult);
