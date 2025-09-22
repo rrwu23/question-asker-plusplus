@@ -1,0 +1,15 @@
+webBkit.html greetingsPage = await webBkit.parseHtml(await file.get('/hello.html'));
+auto app = new webBkit.app()
+
+thread someIOstuff
+{
+    while app.running
+    {
+        if (webBkit.request.get('/'))
+        {
+            webBkit.res(greetingsPage);
+        }
+    }
+}
+
+someIOstuff.start()

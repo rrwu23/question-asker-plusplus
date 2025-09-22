@@ -104,17 +104,28 @@ class GENQ {
         return res;
     }
 
-    static find(arr, e, idx, op=0){
-        var result = [];
-        for (const i of arr){
-            if (i[idx] === e){
-                 result.push(i)
+    static find(arr, column, target, fallback){
+        /**
+         * given:
+         *    arr
+         *    column
+         *    target
+         * 
+         * does:
+         *    finds the row from a table where the value at column <column> is <target> and returns it
+         * basically:
+         *    select * from <arr> where <column> = <target>; 
+         * comments:
+         *    lol!!!!😁😂🤣😂😂🤣🤣
+         */
+        for (let i = 0; i < arr.length; i++){
+            if (arr[i][column] == target){
+                return arr[i];
             }
         }
-        if (result.length===0){
-            return [''];
-        }
-        return result[op]
+        let r = {};
+        r[fallback] = null
+        return r;
     }
 
     static inInterval(n, arr){
@@ -138,7 +149,7 @@ class question_asker {
     #selq
     #admin
     static async getQuestion(type){
-        return Object.values((await (await fetch(`/questions/${type}`)).json()));
+        return (await (await fetch(`/questions/${type}`)).json());
     }
 
     constructor (){
@@ -163,7 +174,7 @@ class question_asker {
         this.module = "arithmetic"
         this.mode = 'practice';
         this.quizTime = null; //in seconds
-        this.r=[];
+        this.loadedResults=[];
         this.format;
         this.quiz_r = new Map();
         this.i = 0;
@@ -176,8 +187,11 @@ class question_asker {
     }
 
     async changeModule(m){
+        console.log("changing to module:" + ' ' + m);
         this.initForPractice();
-        this.#selq = await question_asker.getQuestion(m);
+        this.#selq = (await question_asker.getQuestion(m)).q;
+        console.log(this.#selq)
+        this.loadedResults = (await question_asker.getQuestion(m)).rq || [];
         up(0, this);
 
     }
@@ -188,8 +202,8 @@ class question_asker {
     }
 
     cal(){
-        if(this.r.length != 0){
-            this.correctness = Math.round(GENQ.filterSubArray(this.r, 1, 1).length/this.r.length*100);
+        if(this.loadedResults.length != 0){
+            this.correctness = Math.round(GENQ.filterSubArray(this.loadedResults, 1, 1).length/this.loadedResults.length*100);
         }
         
     }
@@ -206,13 +220,11 @@ class question_asker {
     pre(){
         //set attempt first
         this.setA();
-        //clean this.r
-        this.removeExtra()
     }
 
     async checkQ(anwser, idx, t){
         console.log(idx);
-        return await (await fetch('/checkAnwser', {
+        const resultjson = await (await fetch('/checkAnwser', {
             method: "POST",
             headers: {'Content-Type': "application/json"},
             body: JSON.stringify({
@@ -222,22 +234,22 @@ class question_asker {
             })
             
         })).json()
+
+
+        this.loadedResults = resultjson.allQuestionsResult;
+        console.log(this.loadedResults);
+
+        return resultjson
         
     }// anwser correct
 
     async checkanwser(a){
         if (this.mode == 'practice'){
         if ((await this.checkQ(a, this.i, this.module)).iscorrect){
-            
-                this.r.push([this.i, 1, $('#null').val()])
-                this.saveData()
                 var audio = new Audio('./assets/good.mp3');
                 audio.play();
                 
-            } else{
-                this.r.push([this.i, 0, $('#null').val()]) 
-                this.saveData();
-                
+            } else{         
                 var audio = new Audio('./assets/bad.mp3');
                 audio.play();
             }
@@ -250,16 +262,6 @@ class question_asker {
             this.quiz_r.set(this.i, a)
         }
         up(this.i+1, this);
-    }
-
-
-    removeExtra(){
-
-        const data = GENQ.ReplaceRepeatedItemsFromSubArr(this.r, 0, 2);
-        console.log('data: '+JSON.stringify(data))
-        this.r = GENQ.RemoveRepeateditemsFromSubArr(data, 0)
-        this.saveData()
-        
     }
 
     update_static_ui(){
@@ -275,12 +277,12 @@ class question_asker {
         //debugs:
         console.log(this.#selq);
         // console.log(this.q.length)
-        // console.log(GENQ.find(this.r, this.i, 0));
+        // console.log(GENQ.find(this.loadedResults, this.i, 0));
         
         $('#null').attr('placeholder', this.format)
         this.cal();
         
-        $('.qd').html('questions done: ' + this.r.length);
+        $('.qd').html('questions done: ' + this.loadedResults.length);
         //debug
         //console.log('loading attempt: '+this.attempt.get(this.i));
 
@@ -331,19 +333,21 @@ class question_asker {
         //processes anwser and dynamic UI
         //not placed in check anwser because the purpose of status is to see what you got first try and tell if you are correct or not//
         if (this.mode == 'practice'){
-        $('#null').val(GENQ.find(this.r, this.i, 0)[2]);
-        if (JSON.stringify(GENQ.filterSubArray(this.r, 0, this.i)) != JSON.stringify([])){ //make sure that anwser is not empty
-            if (GENQ.filterSubArray(this.r, 0, this.i)[0][1] === 1){ // anwser correct
+        const anwser = GENQ.find(this.loadedResults, 'questionid', this.i, 'anwser')
+        $('#null').val(anwser.anwser);
+        if (anwser.anwser != null){ //make sure that anwser is not empty
 
+            if (anwser.isCorrect){ // anwser correct
+                $('#null').attr("readonly", true)
                 $('.wc').addClass('green')
             } else{ //anwser incorrect
-
+                $('.submit').html('retry')
                 $('.wc').addClass('red');
             }
 
         } else{
 
-            $('.wc').addClass('white')
+            $('.wc').addClass('neutral')
         }
 
         } else if (this.mode == 'quiz' || this.mode == 'after-quiz'){
@@ -356,7 +360,7 @@ class question_asker {
         //init for the status circle
         $('.wc').removeClass('red');
         $('.wc').removeClass('green');
-        $('.wc').removeClass('white');
+        $('.wc').removeClass('neutral');
         console.log('called')
         //updates the ui after q is updated
         this.update_static_ui();
@@ -508,10 +512,9 @@ function updateTime(seconds, q){
  */
 
 async function main() {
-    
-    GENQ.questionDB = await question_asker.getQuestion('arithmetic'); //common await chains
     let q = new question_asker();
-    up(0, q)
+    await q.changeModule('arithmetic');
+    up(0, q);
 
     $('.go').click(function (){
         console.log($('.interval').val())
@@ -520,7 +523,7 @@ async function main() {
 
     $('.module > *').each((idx, i) => {
         $(i).click(function (){
-            console.log(this.value);
+            console.log('hiajddlskfjs' + this.value);
             q.changeModule(this.value);
         })
     })

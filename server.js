@@ -7,6 +7,7 @@ import { fileURLToPath } from "url";
 import jwt from 'jsonwebtoken';
 import env from 'dotenv';
 import cookieParser from 'cookie-parser';
+import bcrypt from 'bcrypt';
 //end: import
 
 
@@ -37,8 +38,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 env.config();
 console.log(process.env.DBUSER)
-
-
 
 const pool = new pg.Pool({
   user: process.env.DBUSER,
@@ -73,6 +72,9 @@ function sign(user){
     return jwt.sign(user, process.env.JWTSECRET, {expiresIn: '12h'});
 }
 
+async function getAllpanswers(type){
+    return (await pool.query("select * from panwsers where questiontype = $1", [type])).rows;
+}
 
 app.use(express.urlencoded({extended: true}));
 app.use(express.json());
@@ -83,7 +85,8 @@ app.get('/questions/:type', async (req, res) => {
     const qType = req.params.type;
     console.log(qType)
     const questions = (await pool.query('select q.id, q.question from question as q where q.type = $1 order by id asc', [qType])).rows
-    res.json(questions);
+    const rq = await getAllpanswers(qType);
+    res.json({q: questions, anwsers: rq});
 })
 
 app.post('/login', async (req, res) => {
@@ -101,12 +104,17 @@ app.post('/login', async (req, res) => {
         }
 
         var aTOKEN = sign(userJson);
-        res.cookie('token', aTOKEN, cookieOptions);
+        res.cookie('token', aTOKEN, {
+            httpOnly: true,
+            secure: false,
+            sameSite: 'lax',
+            maxAge: 5* 60 * 60 * 1000
+        });
         res.redirect('/');
         return;
     } else{
         console.log('login failed');
-        res.render('login.ejs').sendStatus(400);
+        res.render('login.ejs');
         return;
     } 
 });
@@ -116,19 +124,49 @@ app.get('/login', (req, res) => {
 });
 
 app.post('/checkAnwser', async (req, res) => {
-    console.log(req.body);
+    /*
+     * add the anwser correctness username questionid question type
+     * --option1-- (inefficient)
+     * requery db for anwsers
+     * send anwser
+     * --option2-- (irregular and weird)
+     * send back only iscorrect
+     * question anwsers temporalily managed in frontend storage
+    */
+    const user = getuser(req); 
+    console.log(req.body, user);
     const qType = req.body.type || "arithmetic";
-    const response = req.body.anwser || 'null!';
-    console.log(response)
+    const response = req.body.anwser || ' ';
+    console.log(response);
     const anwser = (await pool.query('select * from getquestiontype($1, $2)', [(req.body.id || 0) + 1, qType])).rows[0].anwser;
     console.log(anwser);
     let correct = false
     if (StringArrayTools.generalizeString(anwser) == StringArrayTools.generalizeString(response)){
         correct = true
     } 
+    
     console.log(correct);
-
-    res.json({ iscorrect: correct}); 
+    /**
+     * insert into panwsers
+     * user.uname | req.body.id | qtype | response
+     * 
+     * or update set
+     * response = response
+     * where username = user.uname
+     * questiontpye= qtype
+     * id = req.body.id
+     */
+    if ((await pool.query('select * from panwsers where username = $1', [user.uname])).rows.length != 0){
+        console.log('oidfjgiouseruogiduhiuerpoiudowo')
+        console.log('update set triggered with:' + (await pool.query('select * from panwsers where username = $1', [user.uname])).rows.length != 0)
+        await pool.query('update panwsers set anwser=$4 where username = $1 and questionid = $2 and questiontype = $3', [user.uname, req.body.id - 1, qType, response]);
+    } else{
+        console.log('inser into triggered');
+        await pool.query('insert into panwsers values ($1, $2, $3, $4, $5)', [user.uname, req.body.id - 1, qType, response, correct]);
+    }
+    const queriedResult = await getAllpanswers(qType);
+    console.log(queriedResult);
+    res.json({ iscorrect: correct, allQuestionsResult: queriedResult}); 
 });
 
 app.get('/checkArray', async (req, res) => {
@@ -141,22 +179,14 @@ app.get('/admin', (req, res) => {
 
 app.get('/', (req, res) => {
     const user = getuser(req);
-    if (!user) return res.redirect('/login')
+    if (!user) return res.redirect('/login');
+    res.render('index.ejs', {username: user.uname})
 });
 
 
 app.listen(port,  () => {
     console.log(`web hello world port: ${port}`);
 });
-
-
-
-
-
-
-
-
-
 
 
 
