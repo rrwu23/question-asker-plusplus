@@ -1,3 +1,6 @@
+"use strict";
+//--- IGNORE ---
+
 //section: import
 
 import express from 'express';
@@ -8,6 +11,8 @@ import jwt from 'jsonwebtoken';
 import env from 'dotenv';
 import cookieParser from 'cookie-parser';
 import bcrypt from 'bcrypt';
+import {DateTime} from 'luxon'
+import { lookup } from 'dns';
 //end: import
 
 
@@ -69,11 +74,11 @@ function getuser(req){
 }
 
 function sign(user){
-    return jwt.sign(user, process.env.JWTSECRET, {expiresIn: '12h'});
+    return jwt.sign(user, process.env.JWTSECRET, {expiresIn: '5h'});
 }
 
 async function getAllpanswers(type, username){
-    return (await pool.query("select * from panwsers where questiontype = $1", [type])).rows;
+    return (await pool.query("select * from panwsers where questiontype = $1 and username=$2", [type, username])).rows;
 }
 
 app.use(express.urlencoded({extended: true}));
@@ -82,12 +87,13 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/questions/:type', async (req, res) => {
+    const user = getuser(req);
     const qType = req.params.type;
     console.log(qType)
     const questions = (await pool.query('select q.id, q.question from question as q where q.type = $1 order by id asc', [qType])).rows
-    const rq = await getAllpanswers(qType);
+    const rq = await getAllpanswers(qType, user.uname);
     res.json({q: questions, anwsers: rq});
-})
+});
 
 app.post('/login', async (req, res) => {
     console.log('logging in...')
@@ -134,15 +140,20 @@ app.post('/checkAnwser', async (req, res) => {
      * question anwsers temporalily managed in frontend storage
     */
     const user = getuser(req); 
-    console.log(req.body, user);
+    if (!user)return;
     const qType = req.body.type || "arithmetic";
+    console.log(req.body, user);
+    const isRetry = ((await pool.query('select * from panwsers where username = $1 and questionid = $2 and questiontype=$3', [user.uname, req.body.id, qType])).rows.length != 0);
     const response = req.body.anwser || ' ';
     console.log(response);
     const anwser = (await pool.query('select * from getquestiontype($1, $2)', [(req.body.id || 0) + 1, qType])).rows[0].anwser;
     console.log(anwser);
-    let correct = false
-    if (StringArrayTools.generalizeString(anwser) == StringArrayTools.generalizeString(response)){
-        correct = true
+    let correct = 0
+    if (StringArrayTools.generalizeString(anwser) == StringArrayTools.generalizeString(response)) {
+        correct = 1
+        if(isRetry){
+            correct = 0.5
+        }
     } 
     
     console.log(correct);
@@ -156,22 +167,73 @@ app.post('/checkAnwser', async (req, res) => {
      * questiontpye= qtype
      * id = req.body.id
      */
-    if ((await pool.query('select * from panwsers where username = $1', [user.uname])).rows.length != 0){
-        console.log('oidfjgiouseruogiduhiuerpoiudowo')
-        console.log('update set triggered with:' + (await pool.query('select * from panwsers where username = $1', [user.uname])).rows.length != 0)
-        await pool.query('update panwsers set anwser=$4 where username = $1 and questionid = $2 and questiontype = $3', [user.uname, req.body.id, qType, response]);
+    if (isRetry){
+        console.log('oidfjgiouseruogiduhiuerpoiudowo');
+        console.log('update set triggered with:' + (await pool.query('select * from panwsers where username = $1', [user.uname])).rows.length)
+        await pool.query('update panwsers set anwser=$4, "isCorrect"=$5 where username = $1 and questionid = $2 and questiontype = $3', [user.uname, req.body.id, qType, response, correct]);
     } else{
         console.log('inser into triggered');
         await pool.query('insert into panwsers values ($1, $2, $3, $4, $5)', [user.uname, req.body.id, qType, response, correct]);
     }
-    const queriedResult = await getAllpanswers(qType);
+    const queriedResult = await getAllpanswers(qType, user.uname);
     console.log(queriedResult);
     res.json({ iscorrect: correct, allQuestionsResult: queriedResult}); 
 });
 
-app.get('/checkArray', async (req, res) => {
-    const array = req.body.array;
+app.post('/checkArray', async (req, res) => {
+    const daUser = getuser(req);
+    if (!daUser) return res.json({status: 'fail'});
+    const remainingtime = req.body.time;  
+    const module = req.body.module;
+    console.log(req.body.quizAnwsers);
+    const quizAnwsers = req.body.quizAnwsers; //object of ids and 
+    /**
+     * create a new quiz in table
+     * use a for loop to check all the anwsers and insert them one by one into a referenced table
+     * return all quiz results from the table
+     * getout now!!!!!!! scram!scram!
+     * 
+     * get the current id with returning.
+    */
+
+    const tempArray = []; //0 or 1
+    
+    console.log(quizAnwsers);
+
+    try{
+
+        for (let i of quizAnwsers){
+            console.log(i, i[0])
+            const currentIdx = Number.parseInt(i[0]);
+            console.log(currentIdx);
+            const theCorrectAnwser = (await pool.query("select anwser from getquestiontype($1, $2)", [currentIdx, module])).rows[0].anwser;
+            if (i[1] == theCorrectAnwser) {
+                tempArray.push(1);
+            } else {//console.log("hello world");
+                tempArray.push(0);
+            }
+        }
+
+        let score = Math.round(tempArray.reduce((last, i) => {
+            return last + i;
+        })/tempArray.length*1000)/10;
+
+        console.log(score);
+
+        let id = (await pool.query('insert into quizez (createdat, timespent, score, quiztype, whichuser) values($1, $2, $3, $4, $5) returning *', [DateTime.now().setZone("America/Toronto").toString(), remainingtime, score, module, daUser.uname])).rows[0].id
+        console.log(id) /*this rounds to the nearest tenth */ //registers a new quiz id,,',',',
+
+        for (let i = 0; i < tempArray.length; i++) {
+            await pool.query("insert into quizquestion values($1, $2, $3, $4)", [id, quizAnwsers[i][1], tempArray[i], i]);
+        }
+
+        res.json({status: 'yay'});
+    } catch(err){
+        console.log(err);
+        res.json({status: 'fail'})
+    }
 });
+
 
 app.get('/admin', (req, res) => {
     res.render('something.ejs');
@@ -192,7 +254,7 @@ app.listen(port,  () => {
 
 /*
 class main{
-    private int x = 5 with get => {return *.length;}
+    private int x = 5 with (get => t.length; set => t = v;);
 
     static void main(string arg){
         string[] args = std.parse(arg, ' ');
@@ -200,6 +262,12 @@ class main{
         return;
     }
 
+}
+
+    public class main {
+        public static void main(String[] args) {
+            System.out.println("hello world");
+        }
 }
 
 

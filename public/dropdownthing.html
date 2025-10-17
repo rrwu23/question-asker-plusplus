@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Simple Dropdown (jQuery one-file)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; padding: 24px; }
+    .wrap { max-width: 360px; }
+    button { padding: 10px 14px; border: 1px solid #ccc; border-radius: 8px; background: #f6f6f6; cursor: pointer; }
+    button:focus { outline: 2px solid #999; outline-offset: 2px; }
+    ul { list-style: none; padding: 10px 12px; margin: 10px 0 0; border: 1px solid #eee; border-radius: 8px; background: #fff; }
+    li + li { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <button id="toggle" aria-expanded="false" aria-controls="fruit-list">Down</button>
+    <ul id="fruit-list" style="display:none" role="list">
+      <li>Apple</li>
+      <li>Banana</li>
+      <li>Cherry</li>
+      <li>Durian</li>
+      <li>Mango</li>
+    </ul>
+  </div>
+
+  <!-- jQuery (from CDN) -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+  <script>
+    $(function () {
+      const $btn = $("#toggle");
+      const $list = $("#fruit-list");
+      $btn.on("click", function () {
+        $list.stop(true, true).slideToggle(200, function () {
+          // update accessible state after animation completes
+          $btn.attr("aria-expanded", $list.is(":visible"));
+        });
+      });
+    });
+  </script>
+</body>
+</html>

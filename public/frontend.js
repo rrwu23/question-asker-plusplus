@@ -1,6 +1,7 @@
 let timer;
 "use strict"
 //$ is defined
+const lodash = _;
 
 class GENQ {
 
@@ -114,7 +115,7 @@ class GENQ {
          * does:
          *    finds the row from a table where the value at column <column> is <target> and returns it
          * basically:
-         *    select * from <arr> where <column> = <target>; 
+         *    select * from <arr> where <column> = <target> order by column asc limit 1; 
          * comments:
          *    lol!!!!😁😂🤣😂😂🤣🤣
          */
@@ -126,6 +127,29 @@ class GENQ {
         let r = {};
         r[fallback] = null
         return r;
+    }
+
+        static findAll(arr, column, target){
+        /**
+         * given:
+         *    arr
+         *    column
+         *    target
+         * 
+         * does:
+         *    finds the row from a table where the value at column <column> is <target> and returns it
+         * basically:
+         *    select * from <arr> where <column> = <target>; 
+         * comments:
+         *    lol!!!!😁😂🤣😂😂🤣🤣
+         */
+        var result = [];
+        for (let i = 0; i < arr.length; i++){
+            if (arr[i][column] == target){
+                result.push(arr[i]);
+            }
+        }
+        return result;
     }
 
     static inInterval(n, arr){
@@ -142,7 +166,24 @@ class GENQ {
             }
         }
     }
+
+    static select1Row(table, row){
+        let result = [];
+        for (let i of table){
+            result.push(i[row])
+        }
+
+        return result
+    }
+
+    static sum(arr){
+        return arr.reduce((lstV, i)=>{
+            return lstV+i
+        })
+    }
 }
+
+
 
 class question_asker { 
     #q; //all questions
@@ -173,25 +214,23 @@ class question_asker {
          */
         this.module = "arithmetic"
         this.mode = 'practice';
-        this.quizTime = null; //in seconds
+        this.quizTime = 900; //in seconds
         this.loadedResults=[];
         this.format;
         this.quiz_r = new Map();
         this.i = 0;
-        this.#q = GENQ.questionDB;
-        this.#selq = this.#q;
+        this.#selq = null;
         this.correctness = '"cannot calculate" ';
-        this.attempt = new Map();
         this.quizResult = [];
-        this.#admin = 'g9Rqahp5Knr6aQmdgEb1shl9vBltCjNGrh4VBI+e8JFxUm6szKkIe3WPeEL7hAyw';
     }
 
     async changeModule(m){
         console.log("changing to module:" + ' ' + m);
-        this.initForPractice();
-        this.#selq = (await question_asker.getQuestion(m)).q;
-        console.log(this.#selq)
-        this.loadedResults = (await question_asker.getQuestion(m)).rq || [];
+        this.module = m;
+        const gotJSON = (await question_asker.getQuestion(m))
+        this.#selq = gotJSON.q;
+        console.log(this.#selq);
+        this.loadedResults = gotJSON.anwsers || [];
         up(0, this);
 
     }
@@ -203,23 +242,11 @@ class question_asker {
 
     cal(){
         if(this.loadedResults.length != 0){
-            this.correctness = Math.round(GENQ.filterSubArray(this.loadedResults, 1, 1).length/this.loadedResults.length*100);
+            console.log(GENQ.findAll(this.loadedResults, 'isCorrect', true).length);
+            console.log(this.#selq.length)
+            this.correctness = Math.round(GENQ.sum(GENQ.select1Row(this.loadedResults, "isCorrect"))/this.loadedResults.length*1000)/10;
         }
         
-    }
-
-    setA(){
-        if (this.attempt.has(this.i)){
-            this.attempt.set(this.i, this.attempt.get(this.i) + 1)
-        } else{
-            this.attempt.set(this.i, 1)
-        }
-        console.log(this.attempt);
-    }
-
-    pre(){
-        //set attempt first
-        this.setA();
     }
 
     async checkQ(anwser, idx, t){
@@ -234,7 +261,7 @@ class question_asker {
             })
             
         })).json()
-
+        console.log(resultjson.allQuestionsResult);
 
         this.loadedResults = resultjson.allQuestionsResult;
         console.log(this.loadedResults);
@@ -245,16 +272,15 @@ class question_asker {
 
     async checkanwser(a){
         if (this.mode == 'practice'){
-        if ((await this.checkQ(a, this.i, this.module)).iscorrect){
+            console.log('current module: ' + this.module)
+            let isC = (await this.checkQ(a, this.i, this.module)).iscorrect 
+        if (isC > 0){
                 var audio = new Audio('./assets/good.mp3');
                 audio.play();
-                
-            } else{         
-                var audio = new Audio('./assets/bad.mp3');
-                audio.play();
-            }
-
-        this.pre(); //prepare for up()
+        } else {
+            var audio = new Audio('./assets/bad.mp3');
+            audio.play();
+        }
 
          //moves upward by one
         }
@@ -265,7 +291,7 @@ class question_asker {
     }
 
     update_static_ui(){
-        
+        console.log(`current mode: ${this.mode}`);
         //inits question 
         
         $('.questiona').html('');
@@ -286,11 +312,10 @@ class question_asker {
         //debug
         //console.log('loading attempt: '+this.attempt.get(this.i));
 
-        $('.trys').html('attempt: ' + (this.attempt.get(this.i)||0));
         $('.interval').val('');
 
         if (this.mode == 'quiz' || this.mode == 'after-quiz'){
-            
+            console.log('this is from quiz mode!!')
             $('.g').css('display', 'block');
             $('.restart').css('visibility', 'hidden');
             $('.nav').css('display', 'none');
@@ -298,8 +323,10 @@ class question_asker {
             $('.qd').css('display', 'none');
             $('.trys').css('display', 'none');
             $('.correctness').css('display', 'none');
+             $('.timedisplay').css('display', 'block');
             
         } else if (this.mode == 'practice'){
+            console.log('this is from practice mode!!')
             $('.correctness').css('visibility', 'visible');
             $('.correctness').css('display', 'block');
             $('.correctness').html('correctness: ' + this.correctness + '%');
@@ -308,7 +335,7 @@ class question_asker {
             $('.nav').css('display', 'block');
             $('.wc').css('display', 'block');
             $('.qd').css('display', 'block');
-            $('.trys').css('display', 'block');
+            $('.timedisplay').css('display', 'none');
 
         } 
 
@@ -337,24 +364,30 @@ class question_asker {
         $('#null').val(anwser.anwser);
         if (anwser.anwser != null){ //make sure that anwser is not empty
 
-            if (anwser.isCorrect){ // anwser correct
-                $('.submit').html('submit');
+            if (anwser.isCorrect == 1){ // anwser correct
+                $('.submit').html('yay!');
                 $('#null').attr("readonly", true)
-                $('.wc').addClass('green')
-            } else{ //anwser incorrect
+                $('.wc').attr('class', 'wc green')
+            } else if (anwser.isCorrect == 0){ //anwser incorrect
                 $('.submit').html('retry');
-                $('.wc').addClass('red');
+                $('.wc').attr('class', 'wc red')
                 $('#null').attr("readonly", false)
+            } else{
+                $('.submit').html('yay!');
+                $('.wc').attr('class', 'wc retried')
+                $('#null').attr("readonly", true);
             }
 
         } else{
             $('.submit').html('submit');
             $('#null').attr("readonly", false)
-            $('.wc').addClass('neutral')
+            $('.wc').attr('class', 'wc neutral')
         }
 
         } else if (this.mode == 'quiz' || this.mode == 'after-quiz'){
             $('#null').val(this.quiz_r.get(this.i));
+            $('.submit').html('submit');
+            $('#null').attr("readonly", false)
             console.log(this.mode)
         }
     }
@@ -373,6 +406,9 @@ class question_asker {
 
     
     initForQuiz(){
+        console.log('runned')
+        this.mode = 'quiz';
+        this.quiz_r = new Map();
         var seconds = this.quizTime;
         console.log(seconds)
         updateTime(this.quizTime, this);
@@ -392,14 +428,17 @@ class question_asker {
 
         }, 1000)
         
-
+        this.#selq = lodash.sampleSize(this.#selq, 10)
         //make sure to init UIs
 
 
     }
 
-    initForPractice(){
-        
+    async initForPractice(){
+
+        await this.changeModule(this.module);
+
+        this.mode='practice'
 
         clearTimer();
 
@@ -416,6 +455,7 @@ function clearTimer(){
 }
 //--------------------------------------//
 function up(n, q){
+    console.log('up runned')
     n = Number.parseInt(n)
     // if n is a float: 8.9, 1.4 or NaN up will return nothing and stop
     if (Number.isNaN(n) || !Number.isInteger(n)){
@@ -515,8 +555,8 @@ function updateTime(seconds, q){
  */
 
 async function main() {
-    let q = new question_asker();
-    await q.changeModule('arithmetic');
+    const q = new question_asker();
+    await q.initForPractice();
     console.log('ooooooo: ' + JSON.stringify(q.loadedResults))
     up(0, q);
 
@@ -526,7 +566,7 @@ async function main() {
     })
 
     $('.module > *').each((idx, i) => {
-        $(i).click(function (){
+        $(i).click(function () {
             console.log('hiajddlskfjs' + this.value);
             q.changeModule(this.value);
         })
@@ -549,6 +589,16 @@ async function main() {
         let anwser = $('.anwserer').val();
         let result = await q.checkanwser(anwser);
         console.log(result)
+    });
+
+    $('.practice').click(async () => {
+        await q.initForPractice();
+        up(0, q);
+    })
+
+    $('.quiz').click(() => {
+        q.initForQuiz();
+        up(0, q);
     })
 }
 

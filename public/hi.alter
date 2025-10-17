@@ -3,7 +3,7 @@ auto app = new webBkit.app()
 
 thread someIOstuff
 {
-    while app.running
+    while (app.running)
     {
         if (webBkit.request.get('/'))
         {
@@ -12,4 +12,56 @@ thread someIOstuff
     }
 }
 
-someIOstuff.start()
+someIOstuff.start();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

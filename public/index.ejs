@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RRivia</title>
+    <link rel="icon" type="image/png" size="16x16" href="/assets/pixil-layer-Background.png">
+    <link rel="stylesheet" href="/styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sansation:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oxygen+Mono&display=swap" rel="stylesheet">  
+
+</head>
+<body>
+<div class="container">
+    <!-- <div class="module span2">
+        <input type="hidden" value="module" name="type">
+        <input class="time m" value="time" name="module"  type="submit"> 
+        <input class="arithmetic m" value="arithmetic" name="module" type="submit"> 
+        <input class="english m" value="english" name="module" type="submit"> 
+    </div> -->
+    <!-- <div class="selMode"><div class="practice sel"> Practice mode</div><div class="sel quiz">Quiz mode</div></div> -->
+    <div class="main">
+        <h2 class="questiona">69+6/7*14</h2>
+        <div class="main"></div>
+        <div class="gridy">
+            <div class="correctornot"></div>
+                        <input id="null" class="anwserer styled1" placeholder="xx:xx AM/PM/x hours x minutes" autocomplete="off">
+                        
+            <input type="hidden" value="questions" name="type">
+            <button class="back styled1" type="submit" name="action" value=" back">⇦</button>
+                <button type="submit" name="action" value="submit" class="submit styled1">
+                    <svg width="100" height="10" viewBox="0 0 15 20" xmlns="http://www.w3.org/2000/svg" fill="none">
+                        <path 
+                        d="
+                        M 0 10 L5 15 L 15 5
+                        
+                        " class="checkmark"/>
+
+
+                </svg></button>
+            <button class= "next styled1" type="submit" name="action" value="next">⇨</button>
+        </div>
+    
+
+        <button class="g">finish</button>
+
+    </div>
+    <div class = "sub span2">
+    </h1><br><p id="ok">question: 1</p><br>
+    <p class="correctness">correctness: 100%</p>
+    <p class="qd">questions done: 0</p>
+    <div class="sheet"></div>
+    <p class="timedisplay">remaining time: 15:00</p>
+
+    </div>
+
+    <!--hi-->
+    <div class="user"> 
+        <p>you are logged in as:</p>
+        <p class="username"><%- locals.username %></p> 
+        <p>quizes: </p>
+        <div class="test">
+            <p><button class="down">▼</button> quiz 67</p>
+            <div class="dropdown">
+                <p>created at: june 7; 6: 07; 16:07; pm</p>
+                <p>score: 67</p>
+                <p>time spent: 6:07</p>
+            </div>
+        </div>
+        <div class="test">
+            <p><button class="down">▼</button> quiz 67</p>
+            <div class="dropdown">
+                <p>created at: june 7; 6: 07; 16:07; pm</p>
+                <p>score: 67</p>
+                <p>time spent: 6:07</p>
+            </div>
+        </div>
+        <div class="test">
+            <p><button class="down">▼</button> quiz 67</p>
+            <div class="dropdown">
+                <p>created at: june 7; 6: 07; 16:07; pm</p>
+                <p>score: 67</p>
+                <p>time spent: 6:07</p>
+            </div>
+        </div>
+
+        <div class="test">
+            <p><button class="down">▼</button> quiz 67</p>
+            <div class="dropdown">
+                <p>created at: june 7; 6: 07; 16:07; pm</p>
+                <p>score: 67</p>
+                <p>time spent: 6:07</p>
+            </div>
+        </div>
+
+        <div class="test">
+            <p><button class="down">▼</button> quiz 67</p>
+            <div class="dropdown">
+                <p>created at: june 7; 6: 07; 16:07; pm</p>
+                <p>score: 67</p>
+                <p>time spent: 6:07</p>
+            </div>
+        </div>
+    </div>  
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="/frontend.js"></script>
+    <script>
+        
+    $('.down').click(
+        function() {
+            $(this).toggleClass('reversed')
+            $(this).parent().siblings('.dropdown').slideToggle(300); // Slide down over 300ms
+        }
+    );
+    </script>
+</body>
+</html>
