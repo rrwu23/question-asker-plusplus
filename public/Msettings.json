@@ -1,0 +1,21 @@
+{
+    "time": 
+        {
+            "format": "anwser format: hh:mm AM/PM (x hours y minutes)",
+            "quizTime": "900"
+            
+        },
+         
+    "arithmetic": 
+        {
+            "format": "enter an integer",
+            "quizTime": "900"
+        },
+
+    "english": 
+        {
+            "format": "fill in the blank",
+            "quizTime": "900"
+        }
+
+}
